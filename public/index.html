@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Todo App</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; }
+    h1 { text-align: center; }
+    #todo-form { display: flex; gap: 8px; margin-bottom: 20px; }
+    #todo-input { flex: 1; padding: 8px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>Mini Todo App</h1>
+
+  <form id="todo-form">
+    <input id="todo-input" type="text" placeholder="Enter a todo..." />
+    <button type="submit">Add</button>
+  </form>
+
+  <ul id="todo-list"></ul>
+
+  <script>
+    const API_URL = "/api/todos";
+    const todoForm = document.getElementById("todo-form");
+    const todoInput = document.getElementById("todo-input");
+    const todoList = document.getElementById("todo-list");
+
+    // Load todos on page load
+    async function loadTodos() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      renderTodos(data);
+    }
+
+    function renderTodos(todos) {
+      todoList.innerHTML = "";
+      todos.forEach((todo) => {
+        const li = document.createElement("li");
+        li.textContent = todo.text;
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => deleteTodo(todo.id);
+
+        li.appendChild(delBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    // Add todo
+    todoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+
+      todoInput.value = "";
+      loadTodos();
+    });
+
+    // Delete todo
+    async function deleteTodo(id) {
+      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      loadTodos();
+    }
+
+    loadTodos();
+  </script>
+</body>
+</html>
